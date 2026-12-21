@@ -1,9 +1,14 @@
 import {defineCliConfig} from 'sanity/cli'
 
+// Команды CLI не должны наследовать рабочий dataset при локальном запуске.
+declare const process: {env: Record<string, string | undefined>}
+const live = process.env.SANITY_STUDIO_TARGET === 'production' &&
+  process.env.SANITY_STUDIO_LOCAL_ONLY !== 'true'
+
 export default defineCliConfig({
   api: {
-    projectId: 'if6dzz62',
-    dataset: 'production'
+    projectId: live ? 'if6dzz62' : 'localonly',
+    dataset: live ? 'production' : 'development'
   },
   deployment: {
     /**

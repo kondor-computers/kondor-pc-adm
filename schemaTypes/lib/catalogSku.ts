@@ -9,7 +9,7 @@ export function catalogSkuSlugify(input: string): string {
     .slice(0, 48)
 }
 
-type CatalogSkuSource = string | ((doc: Record<string, unknown>) => string | undefined)
+type CatalogSkuSource = string | ((doc: Record<string, unknown>) => string)
 
 export function catalogSkuField(options: {
   source: CatalogSkuSource

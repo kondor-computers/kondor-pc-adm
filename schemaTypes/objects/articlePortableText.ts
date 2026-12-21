@@ -1,3 +1,5 @@
+import type {StringRule} from 'sanity'
+
 /**
  * Portable Text для статей блогу та SEO-блоків.
  * Єдине джерело правди — зміни тут застосовуються в обох місцях.
@@ -30,7 +32,7 @@ export const articlePortableTextOf = [
               name: 'href',
               type: 'string',
               title: 'URL',
-              validation: (rule) => rule.required(),
+              validation: (rule: StringRule) => rule.required(),
             },
             {
               name: 'blank',

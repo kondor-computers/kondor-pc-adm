@@ -1,3 +1,4 @@
+import {bilingual} from '../localization/schema'
 // === Існуючі (НЕ ЧІПАЄМО) ===
 import {gpu} from './gpu'
 import {cpu} from './cpu'
@@ -81,4 +82,4 @@ export const schemaTypes = [
   faqAccordion,
   ctaPromoBanner,
   tableSection,
-]
+].map(bilingual)

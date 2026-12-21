@@ -1,3 +1,4 @@
+import {StudioReport} from './localization/StudioReport'
 import type {StructureBuilder, StructureResolver} from 'sanity/structure'
 import {SEO_MENU_ITEMS} from './schemaTypes/documents/siteSeoPages'
 
@@ -25,6 +26,7 @@ export const structure: StructureResolver = (S: StructureBuilder) =>
   S.list()
     .title('Контент')
     .items([
+      S.listItem().title('UA / RU · Переводы').child(S.component(StudioReport).title('Готовность переводов')),
       // === Конструктор лендингів ===
       S.listItem()
         .title('📄 Лендингові сторінки')

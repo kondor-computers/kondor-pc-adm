@@ -7,6 +7,7 @@ import {pcQuery} from './queries'
 
 export function StudioReport() {
   const client = useClient({apiVersion: '2025-02-19'})
+  const staging = client.config().dataset === 'staging'
   const [docs, save] = useState<Data[]>([])
   const [state, setState] = useState('idle')
   if (client.config().projectId === 'localonly')
@@ -18,7 +19,11 @@ export function StudioReport() {
   async function load() {
     setState('loading')
     try {
-      const data = await client.fetch<Data[]>(pcQuery, {}, {perspective: 'published'})
+      const data = await client.fetch<Data[]>(
+        pcQuery,
+        {},
+        {perspective: staging ? 'drafts' : 'published'},
+      )
       save(data)
       setState('ready')
     } catch {
@@ -27,7 +32,7 @@ export function StudioReport() {
   }
   return (
     <div style={{padding: 20, height: '100%', overflow: 'auto'}}>
-      <h2>Опубликованные документы ПК</h2>
+      <h2>{staging ? 'Документы ПК с черновиками · STAGING' : 'Опубликованные документы ПК'}</h2>
       <p>
         Проверяются тексты и связи в текущем проекте Studio. Аксессуары учитываются в общем
         локальном отчёте двух источников.

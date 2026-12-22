@@ -349,7 +349,10 @@ export function readiness(docs: Data[], approvals: Approvals = {}, now = Date.no
       url,
       status: result.status,
       missing,
-      ready: result.status === 'approved' && !missing.length,
+      // Имя игры и автор общие. При появлении текста или alt снова нужен перевод.
+      ready: !missing.length && (result.status === 'approved' ||
+        (['game', 'blogAuthor'].includes(type) && !result.translations.length &&
+          !result.detached.length && result.status === 'missing' && !doc.ru)),
     }
   })
   const categories = new Map<string, string>()

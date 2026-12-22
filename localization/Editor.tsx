@@ -43,6 +43,7 @@ export function Editor({
 }: {doc: Data; readOnly?: boolean} & Handlers) {
   const {translations, errors, status, missing, detached} = inspect(doc)
   const [gaps, setGaps] = useState(false)
+  const [editing, setEditing] = useState("")
   const locked = Boolean(readOnly)
   return (
     <section style={{lineHeight: 1.55, fontSize: 14}}>
@@ -67,7 +68,7 @@ export function Editor({
         пропуски и ошибки
       </label>
       {translations
-        .filter((t) => !gaps || missing.includes(t.path))
+        .filter((t) => !gaps || editing === t.path || missing.includes(t.path))
         .map((t) => (
           <div
             key={t.path}
@@ -100,6 +101,8 @@ export function Editor({
                   }}
                   rows={Math.min(10, Math.max(2, Math.ceil(t.original.length / 38)))}
                   value={t.value}
+                  onFocus={() => setEditing(t.path)}
+                  onBlur={() => setEditing("")}
                   onChange={(e) => edit(t, e.target.value)}
                 />
                 {t.path === 'shortTagline' && (

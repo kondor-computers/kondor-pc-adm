@@ -169,3 +169,52 @@ test('Приоритет категории и проверка связей с 
   )
   assert.equal(readiness([doc], sampleApprovals)[0].ready, false)
 })
+
+// Исполняем реальные обработчики формы и фабрики патчей установленной Studio.
+// Только контекст React заменён подачей тестового документа. Клиент Sanity не создаётся.
+test('Studio создаёт адресные правки RU и не меняет исходные поля', async () => {
+  const {registerHooks, createRequire} = await import('node:module')
+  const hooks = registerHooks({
+    load(url, context, next) {
+      return url.endsWith('.css')
+        ? {format:'module', source:'export default {}', shortCircuit:true}
+        : next(url, context)
+    },
+  })
+  const sdk = await import('sanity').finally(() => hooks.deregister())
+  const bundled = await build({
+    entryPoints: ['localization/schema.tsx'],
+    bundle:true, external:['sanity','react'], format:'cjs', write:false,
+  })
+  const require = createRequire(import.meta.url)
+  const module = {exports:{}}
+  let source = base
+  const dependencies = name => name === 'sanity' ? {...sdk, useFormValue:()=>source} : require(name)
+  new Function('module','require',bundled.outputFiles[0].text)(module,dependencies)
+  const schema = module.exports.bilingual({name:'build',type:'document',fields:[{name:'sku', type:'string'}]})
+  assert.deepEqual(schema.groups.map(g=>g.name), ['ua','ru'])
+  assert.deepEqual(schema.fields[0].group,['ua'])
+  let patches
+  const input = () => schema.fields.find(f=>f.name==='ru').components.input({
+    onChange: changes => { patches=sdk.PatchEvent.from(changes).prefixAll('ru').patches },
+  }).props
+  const entry = field => inspect(source).translations.find(t=>t.field===field)
+  input().edit(entry('shortTagline'),'Перевод')
+  assert.deepEqual(patches.map(p=>p.path), [['ru'],['ru','shortTagline'],['ru','status']])
+  assert.equal(patches.at(-1).value,'draft')
+  input().edit(entry('components'),'Описание')
+  const insert = patches.find(p=>p.type==='insert')
+  assert.deepEqual(insert.path,['ru','components',-1])
+  assert.equal(insert.items[0].sourcePath,entry('components').path)
+  source={...base,ru:{components:insert.items}}
+  input().edit(entry('components'),'Новая версия')
+  assert.deepEqual(patches[1].path,['ru','components',{_key:insert.items[0]._key},'value'])
+  assert.equal(patches[1].value,'Новая версия')
+  source=buildDoc
+  const control=review(source,'approved')
+  input().changeStatus(control)
+  for(const [key,value] of Object.entries(control)) {
+    assert.ok(patches.some(p=>p.path[0]==='ru' && p.path[1]===key && p.value===value))
+  }
+  assert.equal(base.ru,undefined)
+})
